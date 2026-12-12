@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { REVIEWS, BUSINESS } from "../../lib/products";
+import { BUSINESS } from "../../lib/products";
+import { ReviewsCarousel } from "../../components/StoreProvider";
 export const metadata = { title: "About Us", description: "NI Drip Central — Belfast's trusted local source for affordable, reliable electronics and appliances, new and refurbished." };
 export default function About() {
   return (<div className="wrap page">
@@ -24,8 +25,6 @@ export default function About() {
       </div>
     </div>
     <h2>What Our Customers Say</h2>
-    <div className="reviewGrid">{REVIEWS.map((r) => (
-      <div className="review" key={r.name}><span className="stars">★★★★★</span><p>“{r.text}”</p><b>— {r.name}</b></div>))}
-    </div>
+    <ReviewsCarousel />
   </div>);
 }

@@ -446,3 +446,50 @@ table.adminTable th{background:#0b0f14;color:#fff;white-space:nowrap}
 }
 .sumRow>span:first-child{flex:1;min-width:0}
 .sumRow>span:last-child{white-space:nowrap;font-weight:700}
+
+/* ---------- mobile bottom sticky nav (<=820px) ---------- */
+.bottomNav{display:none}
+@media(max-width:820px){
+  /* header: account/saved/basket icons move to bottom bar */
+  .headIcon{display:none}
+  .bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;grid-template-columns:repeat(5,1fr);
+    background:rgba(5,5,5,.97);backdrop-filter:blur(12px);color:#fff;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    box-shadow:0 -12px 32px rgba(0,0,0,.38)}
+  .bottomNav::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--grad)}
+  .bottomNavItem{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:62px;padding:8px 2px 7px;background:none;border:0;color:#c3ccd5;
+    font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .bottomNavItem svg{width:23px;height:23px;display:block;flex-shrink:0}
+  .bottomNavIcon{position:relative;display:grid;place-items:center}
+  .bottomNavIcon em{position:absolute;top:-7px;right:-13px;background:var(--pink);color:#fff;font-style:normal;
+    font-size:.64rem;font-weight:800;border-radius:999px;min-width:19px;height:19px;padding:0 4px;
+    display:grid;place-items:center;border:2px solid var(--black);line-height:1}
+  .bottomNavItem.active{color:var(--green2)}
+  .bottomNavItem.active::after{content:"";position:absolute;top:3px;width:26px;height:3px;border-radius:999px;background:var(--green2)}
+  .bottomNavItem:active{background:#1b2129}
+  /* nothing hidden behind the bar */
+  body{padding-bottom:calc(65px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ---------- client reviews carousel (all devices) ---------- */
+.reviewsCarousel{position:relative}
+.reviewsViewport{overflow:hidden;margin:0 -9px;padding:6px 0 10px}
+.reviewsTrack{display:flex;transition:transform .55s cubic-bezier(.22,.8,.3,1);will-change:transform}
+.reviewSlide{flex-shrink:0;padding:0 9px;display:flex;min-width:0}
+.reviewSlide .review{flex:1;display:flex;flex-direction:column;min-height:190px}
+.reviewSlide .review p{flex:1}
+.reviewsControls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:10px}
+.reviewsArrow{width:48px;height:48px;flex-shrink:0;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);
+  display:grid;place-items:center;box-shadow:var(--shadow-s);transition:.18s}
+.reviewsArrow svg{width:20px;height:20px;display:block}
+.reviewsArrow:hover{border-color:var(--green);color:var(--green-dark);transform:translateY(-2px)}
+.reviewsDots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:60vw}
+.reviewsDots button{width:9px;height:9px;min-width:9px;padding:0;border:0;border-radius:999px;background:#cbd5de;transition:.25s}
+.reviewsDots button.on{width:28px;background:var(--green)}
+@media(max-width:640px){
+  .reviewSlide .review{min-height:180px}
+  .reviewsControls{gap:10px}
+  .reviewsDots{max-width:52vw}
+}

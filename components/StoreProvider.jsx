@@ -1,8 +1,8 @@
 "use client";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { BUSINESS, CATEGORIES, gbp, DELIVERY, PRODUCTS } from "../lib/products";
+import { BUSINESS, CATEGORIES, gbp, DELIVERY, PRODUCTS, REVIEWS } from "../lib/products";
 import { loadCart, saveCart, loadWish, saveWish, getProducts } from "../lib/store";
 const Ctx = createContext(null);
 const I = {
@@ -10,6 +10,8 @@ const I = {
   user: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5" /></svg>,
   heart: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 6.9 5.6 5 8 5c1.7 0 3.2.9 4 2.2C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.9 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z" /></svg>,
   basket: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9h16l-1.4 10.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z" /><path d="M8 9l3.2-5.5a1.4 1.4 0 0 1 2.4 0L17 9" /></svg>,
+  home: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11.5 12 4l8 7.5" /><path d="M6.5 9.5V20h11V9.5" /><path d="M9.5 20v-5h5v5" /></svg>,
+  shop: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10v10h16V10" /><path d="M3.5 6.5 5 3.5h14l1.5 3a3.2 3.2 0 0 1-3 4.2c-.9 0-1.7-.4-2.3-1a3.4 3.4 0 0 1-6.4 0c-.6.6-1.4 1-2.3 1a3.2 3.2 0 0 1-3-4.2z" /><path d="M9.5 20v-5.5h5V20" /></svg>,
   menu: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>,
   close: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>,
 };
@@ -40,6 +42,7 @@ export default function StoreProvider({ children }) {
       <Header count={count} wishCount={wish.length} onCart={() => setDrawer(true)} />
       <main>{children}</main>
       <Footer />
+      <BottomNav count={count} wishCount={wish.length} onCart={() => setDrawer(true)} />
       {drawer && (
         <div className="drawerWrap" onClick={() => setDrawer(false)}>
           <aside className="drawer" onClick={(e) => e.stopPropagation()} aria-label="Shopping basket">
@@ -96,6 +99,30 @@ function Header({ count, wishCount, onCart }) {
   </>);
 }
 
+function BottomNav({ count, wishCount, onCart }) {
+  const path = usePathname() || "/";
+  const items = [
+    { label: "Home", href: "/", icon: I.home, active: path === "/" },
+    { label: "Shop", href: "/shop", icon: I.shop, active: path.startsWith("/shop") || path.startsWith("/product/") || path === "/for-sale" },
+    { label: "Saved", href: "/wishlist", icon: I.heart, badge: wishCount, active: path === "/wishlist" },
+    { label: "Account", href: "/account", icon: I.user, active: ["/account", "/login", "/register"].includes(path) },
+  ];
+  return (
+    <nav className="bottomNav" aria-label="Mobile navigation">
+      {items.map((it) => (
+        <Link key={it.label} href={it.href} className={"bottomNavItem" + (it.active ? " active" : "")} aria-current={it.active ? "page" : undefined}>
+          <span className="bottomNavIcon">{it.icon}{it.badge ? <em>{it.badge}</em> : null}</span>
+          <span>{it.label}</span>
+        </Link>
+      ))}
+      <button type="button" className={"bottomNavItem" + (path === "/cart" || path === "/checkout" ? " active" : "")} onClick={onCart} aria-label="Basket">
+        <span className="bottomNavIcon">{I.basket}{count ? <em>{count}</em> : null}</span>
+        <span>Basket</span>
+      </button>
+    </nav>
+  );
+}
+
 function Footer() {
   const [email, setEmail] = useState(""); const [done, setDone] = useState(false);
   const sub = (e) => { e.preventDefault(); if (!/^\S+@\S+\.\S+$/.test(email)) return; try { const l = JSON.parse(localStorage.getItem("nd_newsletter") || "[]"); if (!l.includes(email)) localStorage.setItem("nd_newsletter", JSON.stringify([...l, email])); } catch {} setDone(true); };
@@ -137,6 +164,67 @@ export function ProductCard({ p, deal }) {
         <button className="btn btnWide" disabled={p.stock <= 0} onClick={() => addToCart(p)}>{I.basket} Add</button>
       </div>
     </article>
+  );
+}
+export function ReviewsCarousel() {
+  const [idx, setIdx] = useState(0);
+  const [perView, setPerView] = useState(3);
+  const [paused, setPaused] = useState(false);
+  const touchX = useRef(null);
+  const maxIdx = Math.max(0, REVIEWS.length - perView);
+  useEffect(() => {
+    const calc = () => setPerView(window.innerWidth <= 640 ? 1 : window.innerWidth <= 1024 ? 2 : 3);
+    calc();
+    window.addEventListener("resize", calc);
+    return () => window.removeEventListener("resize", calc);
+  }, []);
+  useEffect(() => { setIdx((i) => Math.min(i, maxIdx)); }, [maxIdx]);
+  useEffect(() => {
+    if (paused) return undefined;
+    const t = setInterval(() => setIdx((i) => (i >= maxIdx ? 0 : i + 1)), 4000);
+    return () => clearInterval(t);
+  }, [paused, maxIdx, idx]);
+  const go = (n) => setIdx(n < 0 ? maxIdx : n > maxIdx ? 0 : n);
+  return (
+    <div
+      className="reviewsCarousel"
+      aria-roledescription="carousel"
+      aria-label="Customer reviews"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setPaused(true); }}
+      onTouchEnd={(e) => {
+        if (touchX.current != null) {
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 45) go(idx + (dx < 0 ? 1 : -1));
+        }
+        touchX.current = null;
+        setPaused(false);
+      }}
+    >
+      <div className="reviewsViewport">
+        <div className="reviewsTrack" style={{ transform: `translateX(-${(idx * 100) / perView}%)` }}>
+          {REVIEWS.map((r) => (
+            <div className="reviewSlide" key={r.name} style={{ flexBasis: `${100 / perView}%` }}>
+              <div className="review"><span className="stars">★★★★★</span><p>“{r.text}”</p><b>— {r.name}</b></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="reviewsControls">
+        <button className="reviewsArrow" onClick={() => go(idx - 1)} aria-label="Previous reviews">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <div className="reviewsDots">
+          {Array.from({ length: maxIdx + 1 }).map((_, i) => (
+            <button key={i} className={i === idx ? "on" : ""} onClick={() => go(i)} aria-label={"Reviews " + (i + 1)} />
+          ))}
+        </div>
+        <button className="reviewsArrow" onClick={() => go(idx + 1)} aria-label="Next reviews">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+    </div>
   );
 }
 export function ContentPage({ title, intro, sections }) {

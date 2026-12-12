@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useStore, ProductCard } from "../components/StoreProvider";
-import { CATEGORIES, BRANDS, REVIEWS, BUSINESS, DELIVERY, gbp } from "../lib/products";
+import { useStore, ProductCard, ReviewsCarousel } from "../components/StoreProvider";
+import { CATEGORIES, BRANDS, BUSINESS, DELIVERY, gbp } from "../lib/products";
 
 const SLIDES = [
   {
@@ -163,9 +163,7 @@ export default function Home() {
 
     <section className="wrap section">
       <div className="sectionHead"><div><span className="eyebrow">Reviews</span><h2>What Customers Say</h2></div><span className="stars">★★★★★</span></div>
-      <div className="reviewGrid">{REVIEWS.slice(0, 8).map((r) => (
-        <div className="review" key={r.name}><span className="stars">★★★★★</span><p>“{r.text}”</p><b>— {r.name}</b></div>))}
-      </div>
+      <ReviewsCarousel />
       <p className="muted" style={{ marginTop: 18 }}>Real customer reviews from our store. <Link href="/about" style={{ color: "#15803d", fontWeight: 700 }}>More about us →</Link></p>
     </section>
   </>);
