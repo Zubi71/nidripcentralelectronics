@@ -26,9 +26,9 @@ function ShopInner() {
       <aside className="filters"><h3>Category</h3>
         <label><input type="radio" name="cat" checked={cat === "all"} onChange={() => setCat("all")} /> All products ({products.length})</label>
         {CATEGORIES.map((c) => <label key={c.slug}><input type="radio" name="cat" checked={cat === c.slug} onChange={() => setCat(c.slug)} /> {c.name} ({products.filter((p) => p.category === c.slug).length})</label>)}
-        <h3 style={{ marginTop: 22 }}>Need help choosing?</h3>
+        <div className="helpBox"><h3 style={{ marginTop: 22 }}>Need help choosing?</h3>
         <p className="muted small">Tell us your kitchen size and budget — we'll point you to the right appliance, no pressure.</p>
-        <a className="btn btnWide" href="tel:+442895583057">Call</a>
+        <a className="btn btnWide" href="tel:+442895583057">Call</a></div>
       </aside>
       <div>
         <div className="shopBar">

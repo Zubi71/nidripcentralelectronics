@@ -3,16 +3,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useStore } from "../../components/StoreProvider";
 import { gbp, CATEGORIES, catName } from "../../lib/products";
-import { loadOrders, saveOrders, loadMessages, loadOverlay, saveOverlay, loadUsers } from "../../lib/store";
+import { loadOrders, saveOrders, loadMessages, loadOverlay, saveOverlay, loadUsers, loadReviews, deleteReview } from "../../lib/store";
 const PASSCODE = "nidrip2026"; // change before go-live; real auth comes with Supabase
 const STATUSES = ["Pending confirmation", "Confirmed", "Out for delivery", "Ready for collection", "Delivered", "Completed", "Cancelled"];
 export default function Admin() {
   const { products, refreshProducts, showToast } = useStore();
   const [authed, setAuthed] = useState(false); const [code, setCode] = useState(""); const [err, setErr] = useState("");
-  const [tab, setTab] = useState("overview"); const [orders, setOrders] = useState([]); const [messages, setMessages] = useState([]); const [users, setUsers] = useState([]);
+  const [tab, setTab] = useState("overview"); const [orders, setOrders] = useState([]); const [messages, setMessages] = useState([]); const [users, setUsers] = useState([]); const [reviews, setReviews] = useState([]);
   const [form, setForm] = useState(null);
   useEffect(() => { if (sessionStorage.getItem("nd_admin") === "1") setAuthed(true); }, []);
-  useEffect(() => { if (authed) { setOrders(loadOrders()); setMessages(loadMessages()); setUsers(loadUsers()); } }, [authed, tab]);
+  useEffect(() => { if (authed) { setOrders(loadOrders()); setMessages(loadMessages()); setUsers(loadUsers()); setReviews(loadReviews()); } }, [authed, tab]);
   if (!authed) return (<div className="wrap page"><h1>Store Admin</h1><p className="lead">Enter the admin passcode to manage orders, products and messages.</p>
     <form className="formCard" onSubmit={(e) => { e.preventDefault(); if (code === PASSCODE) { sessionStorage.setItem("nd_admin", "1"); setAuthed(true); } else setErr("Wrong passcode."); }}>
       <div className="field"><label>Passcode</label><input type="password" value={code} onChange={(e) => setCode(e.target.value)} /></div>
@@ -33,7 +33,7 @@ export default function Admin() {
   const fset = (k) => (e) => setForm({ ...form, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   return (<div className="wrap page">
     <p className="crumb"><Link href="/">Home</Link> / Admin</p><h1>Store Admin</h1>
-    <div className="tabs">{[["overview", "Overview"], ["orders", "Orders (" + orders.length + ")"], ["products", "Products (" + products.length + ")"], ["messages", "Messages (" + messages.length + ")"], ["accounts", "Accounts (" + users.length + ")"]].map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
+    <div className="tabs">{[["overview", "Overview"], ["orders", "Orders (" + orders.length + ")"], ["products", "Products (" + products.length + ")"], ["messages", "Messages (" + messages.length + ")"], ["reviews", "Reviews (" + reviews.length + ")"], ["accounts", "Accounts (" + users.length + ")"]].map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
       <button onClick={() => { sessionStorage.removeItem("nd_admin"); setAuthed(false); }}>Lock</button></div>
 
     {tab === "overview" && <div className="grid">
@@ -67,12 +67,19 @@ export default function Admin() {
         <button className="btn">Save</button>{" "}<button type="button" className="btn btnGhost" onClick={() => setForm(null)}>Cancel</button></form>}
       <div className="tableWrap" style={{ marginTop: 18 }}><table className="adminTable"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
       <tbody>{products.map((p) => <tr key={p.slug}><td><strong>{p.name}</strong><br /><span className="muted small">{p.brand} · /product/{p.slug}</span></td><td>{catName(p.category)}</td><td>{gbp(p.price)}</td><td>{p.stock}</td>
-        <td><button className="btn btnGhost" style={{ padding: "8px 14px" }} onClick={() => setForm({ ...p, image: (p.images || [])[0] || "" })}>Edit</button>{" "}
+        <td><button className="btn btnGhost btnSmall" onClick={() => setForm({ ...p, image: (p.images || [])[0] || "" })}>Edit</button>{" "}
         <button className="linkBtn" onClick={() => deleteProduct(p)}>Delete</button></td></tr>)}</tbody></table></div></>)}
 
     {tab === "messages" && (messages.length === 0 ? <div className="empty"><p>No contact-form messages yet.</p></div> :
       messages.map((m, i) => <div className="cartItem" key={i}><div className="grow"><strong>{m.first} {m.last}</strong> <span className="muted small">{new Date(m.date).toLocaleString("en-GB")}</span>
         <p className="muted">{m.email}{m.phone ? " · " + m.phone : ""}</p><p>{m.message}</p></div></div>))}
+
+    {tab === "reviews" && (reviews.length === 0 ? <div className="empty"><p>No product reviews yet. Reviews customers write on product pages appear here.</p></div> :
+      <div className="tableWrap"><table className="adminTable"><thead><tr><th>Product</th><th>Review</th><th>Rating</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>{reviews.map((r) => <tr key={r.id}><td><strong>{(products.find((x) => x.slug === r.slug) || {}).name || r.slug}</strong><br /><span className="muted small">by {r.name}</span></td>
+        <td>{r.text}</td><td><span className="starsRow">{[1,2,3,4,5].map((i) => <span key={i} className={i <= r.rating ? "starOn" : "starOff"}>★</span>)}</span></td>
+        <td>{new Date(r.date).toLocaleDateString("en-GB")}</td>
+        <td><button className="linkBtn" onClick={() => { if (confirm("Delete this review?")) { deleteReview(r.id); setReviews(loadReviews()); showToast("Review deleted"); } }}>Delete</button></td></tr>)}</tbody></table></div>)}
 
     {tab === "accounts" && (users.length === 0 ? <div className="empty"><p>No registered accounts on this device yet.</p></div> :
       <div className="tableWrap"><table className="adminTable"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr></thead>

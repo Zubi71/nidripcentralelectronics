@@ -8,7 +8,7 @@ function Inner() {
   const sp = useSearchParams(); const [order, setOrder] = useState(null);
   useEffect(() => { const n = sp.get("order"); setOrder(loadOrders().find((o) => o.number === n) || loadOrders()[0] || null); }, [sp]);
   return (<div className="wrap page"><div className="successBox">
-    <span className="stars" style={{ fontSize: "1.6rem" }}>✓</span>
+    <span className="successTick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 12.5l5 5L19.5 7" /></svg></span>
     <h1>Thank you — order received!</h1>
     {order ? (<>
       <p className="lead">Your order number is <strong>{order.number}</strong>. We'll call or message <strong>{order.customer.phone}</strong> to confirm stock, {order.fulfilment === "collection" ? "collection" : "delivery"} and payment ({order.payment === "bank" ? "bank transfer" : "cash/card on " + (order.fulfilment === "collection" ? "collection" : "delivery")}).</p>

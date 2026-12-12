@@ -365,3 +365,84 @@ table.adminTable th{background:#0b0f14;color:#fff;white-space:nowrap}
 }
 @media(max-width:640px){.heroInner{padding-bottom:118px}.heroArrow{bottom:20px}.heroDots{bottom:40px}}
 @media(max-width:640px){.buyRow .btn{flex:1 1 150px}.buyRow .qty{flex:0 0 auto}}
+
+/* ---------- product page: sticky gallery, Buy Now, reviews ---------- */
+.prodInfo{display:grid;gap:20px;align-content:start;min-width:0}
+.prodTitle{font-size:clamp(1.65rem,3.4vw,2.15rem);margin:.3em 0 .35em}
+.boxTitle{margin:0 0 14px;font-size:1.35rem}
+@media(min-width:821px){
+  .galleryCol{position:sticky;top:156px;align-self:start}
+  .galleryMain{max-height:calc(100vh - 270px)}
+}
+.buyRow{margin:20px 0 12px}
+.buyRow .btnBuy{flex:1;min-height:56px;font-size:.95rem;white-space:nowrap}
+.buyRow2{display:flex;gap:12px;margin:0 0 16px}
+.buyRow2 .btn{flex:1;min-height:50px;white-space:nowrap}
+.ratingLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.ratingLine a{color:var(--green-dark);font-weight:700}
+.ratingLine a:hover{text-decoration:underline}
+.starsRow{display:inline-flex;gap:2px;line-height:1;font-size:1.05rem;vertical-align:middle}
+.starOn{color:#f59e0b}.starOff{color:#d3dae1}
+.reviewList{display:grid;gap:14px;margin-bottom:8px}
+.prodReview{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.prodReview p{margin:12px 0 0;color:#2c343f;line-height:1.65}
+.prodReviewHead{display:flex;align-items:center;gap:12px}
+.prodReviewHead>div{display:flex;flex-direction:column;line-height:1.3;flex:1;min-width:0}
+.prodReviewHead .starsRow{margin-left:auto;flex-shrink:0}
+.avatar{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.05rem;background:linear-gradient(135deg,var(--green),var(--blue))}
+.starPick{display:flex;align-items:center;gap:4px}
+.starPick button{background:none;border:0;padding:4px;font-size:2rem;line-height:1;color:#d3dae1;min-width:44px;min-height:44px;display:grid;place-items:center;transition:transform .12s,color .12s}
+.starPick button.on{color:#f59e0b}
+.starPick button:hover{transform:scale(1.15)}
+.starPick span{margin-left:8px;font-weight:700}
+#reviews{scroll-margin-top:160px}
+
+/* ---------- icon + layout audit fixes ---------- */
+.btn svg,.headIcon svg,.burger svg,.search button svg,.heart svg,.trust .ic svg,.catTile .ic svg,.perk svg,.heroArrow svg,.iconBtn svg{display:block;flex-shrink:0}
+.iconBtn svg{width:22px;height:22px}
+.headIcon em{top:0;right:2px;border:2px solid var(--black);min-width:20px;height:20px;line-height:1}
+.qty button{display:grid;place-items:center;line-height:1;padding:0}
+.cardBody .priceRow{margin-top:auto;padding-top:8px}
+.cardBody .btn{margin-top:2px}
+.stars{display:inline-flex;gap:2px;letter-spacing:0;line-height:1}
+.faqItem button>span:last-child{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:1.15rem;font-weight:800;color:var(--green-dark);line-height:1}
+.faqItem button>span:first-child{flex:1;min-width:0}
+.successTick{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--green),#16a34a);color:#fff;margin-bottom:16px;box-shadow:0 12px 26px rgba(22,163,74,.3)}
+.successTick svg{width:28px;height:28px;display:block}
+.hoursLine{display:flex;align-items:center;gap:9px}
+.hoursLine svg{width:20px;height:20px;color:var(--green-dark);flex-shrink:0;display:block}
+.btnSmall{min-height:44px;padding:.55rem 1.15rem}
+.drawerItem .qty{margin-top:8px}
+.heroStats div{display:flex;flex-direction:column;justify-content:center}
+.radioCard{align-items:flex-start}
+.radioCard input{margin-top:3px}
+.tabs button{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:820px){
+  .filters{padding:16px}
+  .filters h3{margin:0 0 10px}
+  .filters label{display:inline-flex;margin:0 8px 8px 0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
+  .filters label:has(input:checked){border-color:var(--green);background:#eafaf0;color:var(--green-dark);font-weight:700}
+  .filters .helpBox{display:none}
+  .galleryCol{position:static}
+}
+@media(max-width:640px){
+  .perks{grid-template-columns:repeat(3,1fr);gap:9px}
+  .perk{padding:13px 6px;font-size:.8rem}
+  .buyRow{gap:10px}
+  .buyRow .qty{flex:0 0 auto}
+  .prodReview{padding:15px}
+  .starPick button{font-size:1.8rem;min-width:42px}
+}
+@media(max-width:420px){
+  .heroStats div{flex:1 1 0;padding:10px}
+  .heroStats span{font-size:.74rem}
+  .buyRow2 .btn{padding-left:.6rem;padding-right:.6rem}
+}
+@media(max-width:820px){
+  .filters{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .filters h3{margin:0;flex:0 0 auto;font-size:.95rem}
+  .filters label{flex:0 0 auto;margin:0;white-space:nowrap}
+}
+.sumRow>span:first-child{flex:1;min-width:0}
+.sumRow>span:last-child{white-space:nowrap;font-weight:700}
