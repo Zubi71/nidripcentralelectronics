@@ -8,7 +8,7 @@ export default function ProductPage({ params }) {
   const [qty, setQty] = useState(1); const [imgIdx, setImgIdx] = useState(0);
   const p = products.find((x) => x.slug === params.slug);
   if (!ready) return <div className="wrap page"><p>Loading product…</p></div>;
-  if (!p) return (<div className="wrap page"><h1>Product not found</h1><p className="lead">This item may have sold out or moved. Browse the shop for current stock.</p><Link className="btn" href="/shop">Back to Shop</Link></div>);
+  if (!p) return (<div className="wrap page"><h1>Product not found</h1><p className="lead">This item may have sold out or moved. Browse the shop for current stock.</p><Link className="btn" href="/shop">Shop</Link></div>);
   const related = products.filter((x) => x.slug !== p.slug && x.category === p.category).concat(products.filter((x) => x.slug !== p.slug && x.category !== p.category)).slice(0, 4);
   const imgs = p.images || [];
   return (<div className="wrap page">
@@ -28,11 +28,15 @@ export default function ProductPage({ params }) {
         <p className="muted">{p.short}</p>
         <div className="buyRow">
           <span className="qty"><button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button><b>{qty}</b><button onClick={() => setQty(Math.min(p.stock || 99, qty + 1))} aria-label="Increase quantity">+</button></span>
-          <button className="btn" disabled={p.stock <= 0} onClick={() => addToCart(p, qty)}>Add to Basket — {gbp(p.price * qty)}</button>
-          <button className="btn btnGhost" onClick={() => toggleWish(p.slug)}>{wish.includes(p.slug) ? "♥ Saved" : "♡ Wishlist"}</button>
+          <button className="btn" disabled={p.stock <= 0} onClick={() => addToCart(p, qty)}>Add — {gbp(p.price * qty)}</button>
+          <button className="btn btnGhost" onClick={() => toggleWish(p.slug)}>{wish.includes(p.slug) ? "Saved" : "Save"}</button>
         </div>
         <p className="muted small">Free local delivery on orders over {gbp(DELIVERY.freeOver)} (otherwise {gbp(DELIVERY.fee)}). Free collection from {BUSINESS.address}. We call to confirm every order before delivery.</p>
-        <div className="perks"><div className="perk">🚚 Fast local delivery</div><div className="perk">🛡️ Warranty on select items</div><div className="perk">↩️ 14-day returns</div></div>
+        <div className="perks">
+          <div className="perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="18.5" r="1.8" /><circle cx="17.5" cy="18.5" r="1.8" /></svg>Fast delivery</div>
+          <div className="perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z" /><path d="M9 12l2 2 4-4.5" /></svg>Warranty*</div>
+          <div className="perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>14-day returns</div>
+        </div>
         <h2>About this product</h2><p style={{ lineHeight: 1.65 }}>{p.description}</p>
         {p.specs && <><h2>Specification</h2><table className="specTable"><tbody>{p.specs.map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table></>}
         <p style={{ marginTop: 18 }}>Questions about this item? Call <a href={BUSINESS.phoneHref} style={{ color: "#15803d", fontWeight: 800 }}>{BUSINESS.phoneDisplay}</a> ({BUSINESS.hours}).</p>

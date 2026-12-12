@@ -26,7 +26,7 @@ export default function Checkout() {
     saveOrders([order, ...loadOrders()]); clearCart();
     router.push("/thank-you?order=" + order.number);
   };
-  if (cart.length === 0) return (<div className="wrap page"><h1>Checkout</h1><div className="empty"><h3>Your basket is empty</h3><p>Add an appliance first, then check out here.</p><Link className="btn" href="/shop">Shop Appliances</Link></div></div>);
+  if (cart.length === 0) return (<div className="wrap page"><h1>Checkout</h1><div className="empty"><h3>Your basket is empty</h3><p>Add an appliance first, then check out here.</p><Link className="btn" href="/shop">Shop</Link></div></div>);
   return (<div className="wrap page"><p className="crumb"><Link href="/">Home</Link> / <Link href="/cart">Basket</Link> / Checkout</p><h1>Checkout</h1>
     <p className="lead">Place your order below — we'll call or message you to confirm stock, delivery and payment before anything is charged.</p>
     <form onSubmit={submit}><div className="checkoutGrid">
@@ -51,7 +51,7 @@ export default function Checkout() {
         <label className="radioCard"><input type="radio" name="pay" checked={f.payment === "bank"} onChange={() => setF({ ...f, payment: "bank" })} /><span><strong>Bank transfer</strong><br /><span className="muted">We'll share our bank details on the confirmation call. Your order is reserved once confirmed.</span></span></label>
         <label className="radioCard"><input type="radio" name="pay" checked={f.payment === "on-delivery"} onChange={() => setF({ ...f, payment: "on-delivery" })} /><span><strong>Cash / card on delivery or collection</strong><br /><span className="muted">Pay when your appliance arrives or when you collect. No card details are taken on this website.</span></span></label>
         {err && <p className="err" role="alert">{err}</p>}
-        <button className="btn btnWide" type="submit" style={{ padding: 16 }}>Place Order — {gbp(subtotal + delivery)}</button>
+        <button className="btn btnWide" type="submit" style={{ padding: 16 }}>Order — {gbp(subtotal + delivery)}</button>
         <p className="muted small">By placing this order you agree to our <Link href="/terms" style={{ textDecoration: "underline" }}>Terms &amp; Conditions of Sale</Link>. This is an order request — a contract forms once we confirm and dispatch.</p>
       </div>
       <aside className="summary"><h2 style={{ marginTop: 0 }}>Your Order</h2>

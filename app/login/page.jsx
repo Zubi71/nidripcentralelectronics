@@ -14,7 +14,7 @@ export default function Login() {
       <div className="field"><label>Email</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
       <div className="field"><label>Password</label><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
       {err && <p className="err">{err}</p>}
-      <button className="btn btnWide">Log In</button>
+      <button className="btn btnWide">Login</button>
       <p className="muted">No account yet? <Link href="/register" style={{ color: "#15803d", fontWeight: 700 }}>Register</Link> · Forgot password? Call 028 9558 3057 and we'll help.</p>
     </form></div>);
 }

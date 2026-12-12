@@ -18,8 +18,8 @@ function Inner() {
       <p className="muted">Keep your order number safe — you can check progress any time on the Track Order page with your order number and phone number.</p>
     </>) : <p className="lead">Your order is on its way. We'll be in touch to confirm the details.</p>}
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 18 }}>
-      <Link className="btn" href="/track-order">Track Your Order</Link>
-      <Link className="btn btnGhost" href="/shop">Continue Shopping</Link>
+      <Link className="btn" href="/track-order">Track</Link>
+      <Link className="btn btnGhost" href="/shop">Shop</Link>
     </div>
     <p className="muted small" style={{ marginTop: 16 }}>Questions? Call {BUSINESS.phoneDisplay} ({BUSINESS.hours}) or email {BUSINESS.email}.</p>
   </div></div>);

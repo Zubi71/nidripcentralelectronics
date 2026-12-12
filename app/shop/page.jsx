@@ -28,7 +28,7 @@ function ShopInner() {
         {CATEGORIES.map((c) => <label key={c.slug}><input type="radio" name="cat" checked={cat === c.slug} onChange={() => setCat(c.slug)} /> {c.name} ({products.filter((p) => p.category === c.slug).length})</label>)}
         <h3 style={{ marginTop: 22 }}>Need help choosing?</h3>
         <p className="muted small">Tell us your kitchen size and budget — we'll point you to the right appliance, no pressure.</p>
-        <a className="btn btnWide" href="tel:+442895583057">Call 028 9558 3057</a>
+        <a className="btn btnWide" href="tel:+442895583057">Call</a>
       </aside>
       <div>
         <div className="shopBar">
@@ -39,7 +39,7 @@ function ShopInner() {
           </select>
         </div>
         <p className="muted">{list.length} product{list.length === 1 ? "" : "s"} found</p>
-        {list.length === 0 ? <div className="empty"><h3>No products match</h3><p>Try a different search — or call us, stock changes fast and we may have it in store.</p><button className="btn" onClick={() => { setQ(""); setCat("all"); }}>Clear filters</button></div>
+        {list.length === 0 ? <div className="empty"><h3>No products match</h3><p>Try a different search — or call us, stock changes fast and we may have it in store.</p><button className="btn" onClick={() => { setQ(""); setCat("all"); }}>Clear</button></div>
           : <div className="grid" style={{ gridTemplateColumns: undefined }}>{list.map((p) => <ProductCard key={p.slug} p={p} />)}</div>}
       </div>
     </div>

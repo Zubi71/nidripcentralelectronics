@@ -20,7 +20,7 @@ export default function About() {
           <li>Reliable after-sales support</li>
         </ul>
         <p><strong>{BUSINESS.address}</strong><br />{BUSINESS.phoneDisplay} · {BUSINESS.mobileDisplay}<br />{BUSINESS.hours}</p>
-        <Link className="btn" href="/shop">Shop Appliances</Link>
+        <Link className="btn" href="/shop">Shop</Link>
       </div>
     </div>
     <h2>What Our Customers Say</h2>

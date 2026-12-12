@@ -5,6 +5,14 @@ import { useRouter, usePathname } from "next/navigation";
 import { BUSINESS, CATEGORIES, gbp, DELIVERY, PRODUCTS } from "../lib/products";
 import { loadCart, saveCart, loadWish, saveWish, getProducts } from "../lib/store";
 const Ctx = createContext(null);
+const I = {
+  search: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.8-3.8" /></svg>,
+  user: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5" /></svg>,
+  heart: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 6.9 5.6 5 8 5c1.7 0 3.2.9 4 2.2C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.9 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z" /></svg>,
+  basket: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9h16l-1.4 10.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z" /><path d="M8 9l3.2-5.5a1.4 1.4 0 0 1 2.4 0L17 9" /></svg>,
+  menu: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>,
+  close: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>,
+};
 export const useStore = () => useContext(Ctx);
 
 export default function StoreProvider({ children }) {
@@ -35,8 +43,8 @@ export default function StoreProvider({ children }) {
       {drawer && (
         <div className="drawerWrap" onClick={() => setDrawer(false)}>
           <aside className="drawer" onClick={(e) => e.stopPropagation()} aria-label="Shopping basket">
-            <div className="drawerHead"><h3>Your Basket ({count})</h3><button className="iconBtn" onClick={() => setDrawer(false)} aria-label="Close basket">✕</button></div>
-            {cart.length === 0 ? <div className="empty"><p>Your basket is empty.</p><Link className="btn" href="/shop" onClick={() => setDrawer(false)}>Browse appliances</Link></div> : (<>
+            <div className="drawerHead"><h3>Your Basket ({count})</h3><button className="iconBtn" onClick={() => setDrawer(false)} aria-label="Close basket">{I.close}</button></div>
+            {cart.length === 0 ? <div className="empty"><p>Your basket is empty.</p><Link className="btn" href="/shop" onClick={() => setDrawer(false)}>Shop</Link></div> : (<>
               <div className="drawerItems">{cart.map((i) => (
                 <div className="drawerItem" key={i.slug}>
                   {i.image ? <img src={i.image} alt="" /> : <div className="thumbPh">NI DRIP</div>}
@@ -47,8 +55,8 @@ export default function StoreProvider({ children }) {
               <div className="drawerFoot">
                 <p>Subtotal <strong>{gbp(subtotal)}</strong></p>
                 <p className="muted">{subtotal >= DELIVERY.freeOver ? "You've unlocked FREE local delivery." : `Add ${gbp(DELIVERY.freeOver - subtotal)} more for free local delivery (otherwise ${gbp(DELIVERY.fee)}). Collection from Belfast is free.`}</p>
-                <Link className="btn btnWide" href="/checkout" onClick={() => setDrawer(false)}>Go to checkout</Link>
-                <Link className="btn btnGhost btnWide" href="/cart" onClick={() => setDrawer(false)}>View basket</Link>
+                <Link className="btn btnWide" href="/checkout" onClick={() => setDrawer(false)}>Checkout</Link>
+                <Link className="btn btnGhost btnWide" href="/cart" onClick={() => setDrawer(false)}>Basket</Link>
               </div></>)}
           </aside>
         </div>
@@ -59,29 +67,30 @@ export default function StoreProvider({ children }) {
 }
 
 function Header({ count, wishCount, onCart }) {
-  const router = useRouter(); const path = usePathname(); const [q, setQ] = useState(""); const [menu, setMenu] = useState(false);
+  const router = useRouter(); const path = usePathname(); const [q, setQ] = useState(""); const [menu, setMenu] = useState(false); const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const f = () => setScrolled(window.scrollY > 8); f(); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
   const search = (e) => { e.preventDefault(); router.push("/shop?q=" + encodeURIComponent(q.trim())); setMenu(false); };
-  const nav = [["Home", "/"], ["Shop", "/shop"], ["Fridges & Freezers", "/shop?cat=fridges-freezers"], ["Dishwashers", "/shop?cat=dishwashers"], ["Ovens", "/shop?cat=ovens"], ["Small Appliances", "/shop?cat=small-appliances"], ["About", "/about"], ["Contact", "/contact"]];
+  const nav = [["Home", "/"], ["Shop", "/shop"], ["Fridges", "/shop?cat=fridges-freezers"], ["Dishwashers", "/shop?cat=dishwashers"], ["Ovens", "/shop?cat=ovens"], ["Small", "/shop?cat=small-appliances"], ["About", "/about"], ["Contact", "/contact"]];
   return (<>
     <div className="ticker">{BUSINESS.ticker}</div>
-    <header className="header">
+    <header className={"header" + (scrolled ? " scrolled" : "")}>
       <div className="wrap headerRow">
         <Link href="/" className="logoLink" aria-label="NI Drip Central home"><img src="/logo.png" alt="NI DRIP CENTRAL Electronics & Appliances" className="logo" /></Link>
         <form className="search" onSubmit={search} role="search">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search fridges, ovens, Beko, Sharp…" aria-label="Search products" />
-          <button type="submit">Search</button>
+          <button type="submit" aria-label="Search">{I.search}<span>Search</span></button>
         </form>
         <div className="headerActions">
           <a className="headPhone" href={BUSINESS.phoneHref}><span>Call us</span><strong>{BUSINESS.phoneDisplay}</strong></a>
-          <Link href="/account" className="headIcon">Account</Link>
-          <Link href="/wishlist" className="headIcon">Wishlist{wishCount ? <em>{wishCount}</em> : null}</Link>
-          <button className="headIcon basketBtn" onClick={onCart}>Basket{count ? <em>{count}</em> : null}</button>
-          <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu">☰</button>
+          <Link href="/account" className="headIcon" aria-label="Account">{I.user}<span>Account</span></Link>
+          <Link href="/wishlist" className="headIcon" aria-label="Wishlist">{I.heart}<span>Saved</span>{wishCount ? <em>{wishCount}</em> : null}</Link>
+          <button className="headIcon basketBtn" onClick={onCart} aria-label="Basket">{I.basket}<span>Basket</span>{count ? <em>{count}</em> : null}</button>
+          <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>{menu ? I.close : I.menu}</button>
         </div>
       </div>
       <nav className={"nav wrap" + (menu ? " open" : "")}>
         {nav.map(([label, href]) => <Link key={href + label} href={href} className={path === href ? "active" : ""} onClick={() => setMenu(false)}>{label}</Link>)}
-        <Link href="/track-order" onClick={() => setMenu(false)}>Track Order</Link>
+        <Link href="/track-order" onClick={() => setMenu(false)}>Track</Link>
       </nav>
     </header>
   </>);
@@ -96,9 +105,9 @@ function Footer() {
         <div><img src="/logo.png" alt="NI DRIP CENTRAL" className="footLogo" />
           <p>Belfast's local source for affordable, reliable electronics &amp; appliances — new, graded and refurbished, checked before they leave us.</p>
           <p>{BUSINESS.address}<br /><a href={BUSINESS.phoneHref}>{BUSINESS.phoneDisplay}</a> · {BUSINESS.mobileDisplay}<br /><a href={"mailto:" + BUSINESS.email}>{BUSINESS.email}</a><br />{BUSINESS.hours}</p></div>
-        <div><h4>Shop</h4>{CATEGORIES.map((c) => <Link key={c.slug} href={"/shop?cat=" + c.slug}>{c.name}</Link>)}<Link href="/for-sale">For Sale / Clearance</Link></div>
-        <div><h4>Help</h4><Link href="/contact">Contact Us</Link><Link href="/faqs">FAQs</Link><Link href="/track-order">Track Your Order</Link><Link href="/shipping-policy">Shipping Policy</Link><Link href="/refund-returns">Refund &amp; Returns</Link></div>
-        <div><h4>Company</h4><Link href="/about">About Us</Link><Link href="/company-details">Company Details</Link><Link href="/affiliate">Affiliate / Ambassador</Link><Link href="/terms">Terms &amp; Conditions of Sale</Link><Link href="/privacy-policy">Privacy Policy</Link>
+        <div><h4>Shop</h4>{CATEGORIES.map((c) => <Link key={c.slug} href={"/shop?cat=" + c.slug}>{c.name}</Link>)}<Link href="/for-sale">Clearance</Link></div>
+        <div><h4>Help</h4><Link href="/contact">Contact</Link><Link href="/faqs">FAQs</Link><Link href="/track-order">Track</Link><Link href="/shipping-policy">Shipping</Link><Link href="/refund-returns">Returns</Link></div>
+        <div><h4>Company</h4><Link href="/about">About</Link><Link href="/company-details">Details</Link><Link href="/affiliate">Affiliate</Link><Link href="/terms">Terms</Link><Link href="/privacy-policy">Privacy</Link>
           <h4 style={{ marginTop: 18 }}>Deals by email</h4>
           {done ? <p className="ok">Thanks — you're on the list.</p> : <form className="newsForm" onSubmit={sub}><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" aria-label="Email for deals" /><button>Join</button></form>}
         </div>
@@ -108,23 +117,24 @@ function Footer() {
   );
 }
 
-export function ProductCard({ p }) {
+export function ProductCard({ p, deal }) {
   const { addToCart, wish, toggleWish } = useStore();
   const img = (p.images || [])[0];
   return (
     <article className="card">
       <Link href={"/product/" + p.slug} className="cardImg">
         {img ? <img src={img} alt={p.name} loading="lazy" /> : <div className="imgPh"><strong>NI DRIP</strong><span>Photo coming soon — call {BUSINESS.phoneDisplay}</span></div>}
-        {p.stock <= 3 && p.stock > 0 && <span className="badge badgeLow">Only {p.stock} left</span>}
+        {deal && p.stock > 0 && <span className="badge badgeDeal">Deal</span>}
+        {!deal && p.stock <= 3 && p.stock > 0 && <span className="badge badgeLow">Only {p.stock} left</span>}
         {p.stock <= 0 && <span className="badge">Out of stock</span>}
       </Link>
-      <button className={"heart" + (wish.includes(p.slug) ? " on" : "")} onClick={() => toggleWish(p.slug)} aria-label="Save to wishlist">♥</button>
+      <button className={"heart" + (wish.includes(p.slug) ? " on" : "")} onClick={() => toggleWish(p.slug)} aria-label="Save to wishlist">{I.heart}</button>
       <div className="cardBody">
         <span className="brand">{p.brand}</span>
         <Link href={"/product/" + p.slug}><h3>{p.name}</h3></Link>
         <p className="muted small">{p.short}</p>
         <div className="priceRow"><strong className="price">{gbp(p.price)}</strong><span className={p.stock > 0 ? "stockOk" : "stockNo"}>{p.stock > 0 ? "In stock" : "Out of stock"}</span></div>
-        <button className="btn btnWide" disabled={p.stock <= 0} onClick={() => addToCart(p)}>Add to Basket</button>
+        <button className="btn btnWide" disabled={p.stock <= 0} onClick={() => addToCart(p)}>{I.basket} Add</button>
       </div>
     </article>
   );

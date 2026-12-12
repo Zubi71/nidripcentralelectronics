@@ -16,7 +16,7 @@ export default function Admin() {
   if (!authed) return (<div className="wrap page"><h1>Store Admin</h1><p className="lead">Enter the admin passcode to manage orders, products and messages.</p>
     <form className="formCard" onSubmit={(e) => { e.preventDefault(); if (code === PASSCODE) { sessionStorage.setItem("nd_admin", "1"); setAuthed(true); } else setErr("Wrong passcode."); }}>
       <div className="field"><label>Passcode</label><input type="password" value={code} onChange={(e) => setCode(e.target.value)} /></div>
-      {err && <p className="err">{err}</p>}<button className="btn btnWide">Unlock Admin</button></form></div>);
+      {err && <p className="err">{err}</p>}<button className="btn btnWide">Unlock</button></form></div>);
   const setStatus = (num, status) => { const next = orders.map((o) => o.number === num ? { ...o, status } : o); setOrders(next); saveOrders(next); showToast(num + " → " + status); };
   const revenue = orders.filter((o) => o.status !== "Cancelled").reduce((s, o) => s + o.total, 0);
   const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -42,7 +42,7 @@ export default function Admin() {
       <p className="muted" style={{ gridColumn: "1/-1" }}>Data is stored in this browser (localStorage) for now — connect Supabase (like Evora) so orders/products sync across devices and customers. See README.</p></div>}
 
     {tab === "orders" && (orders.length === 0 ? <div className="empty"><p>No orders yet. Orders placed at checkout appear here instantly.</p></div> :
-      <div style={{ overflowX: "auto" }}><table className="adminTable"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment / Fulfilment</th><th>Status</th></tr></thead>
+      <div className="tableWrap"><table className="adminTable"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment / Fulfilment</th><th>Status</th></tr></thead>
       <tbody>{orders.map((o) => <tr key={o.number}><td><strong>{o.number}</strong><br /><span className="muted small">{new Date(o.date).toLocaleString("en-GB")}</span></td>
         <td>{o.customer.name}<br />{o.customer.phone}<br /><span className="muted small">{o.customer.email}<br />{o.customer.address} {o.customer.city} {o.customer.postcode}</span></td>
         <td>{o.items.map((i) => <div key={i.slug}>{i.name} × {i.qty}</div>)}</td><td><strong>{gbp(o.total)}</strong></td>
@@ -50,7 +50,7 @@ export default function Admin() {
         <td><select value={o.status} onChange={(e) => setStatus(o.number, e.target.value)}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>)}
 
     {tab === "products" && (<>
-      <button className="btn" onClick={() => setForm({ isNew: true, name: "", brand: "", category: "fridges-freezers", price: "", stock: 1, condition: "New", image: "", short: "", description: "", featured: false })}>+ Add Product</button>
+      <button className="btn" onClick={() => setForm({ isNew: true, name: "", brand: "", category: "fridges-freezers", price: "", stock: 1, condition: "New", image: "", short: "", description: "", featured: false })}>+ Add</button>
       {form && <form className="formCard wide" style={{ margin: "18px 0" }} onSubmit={saveProduct}><h2 style={{ marginTop: 0 }}>{form.isNew ? "Add Product" : "Edit: " + form.name}</h2>
         <div className="twoCol">
           <div className="field"><label>Name *</label><input required value={form.name} onChange={fset("name")} /></div>
@@ -64,8 +64,8 @@ export default function Admin() {
         <div className="field"><label>Short description</label><input value={form.short} onChange={fset("short")} /></div>
         <div className="field"><label>Full description</label><textarea rows="4" value={form.description} onChange={fset("description")} /></div>
         <label style={{ display: "block", marginBottom: 14 }}><input type="checkbox" checked={!!form.featured} onChange={fset("featured")} /> Featured on homepage</label>
-        <button className="btn">Save Product</button>{" "}<button type="button" className="btn btnGhost" onClick={() => setForm(null)}>Cancel</button></form>}
-      <div style={{ overflowX: "auto", marginTop: 18 }}><table className="adminTable"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+        <button className="btn">Save</button>{" "}<button type="button" className="btn btnGhost" onClick={() => setForm(null)}>Cancel</button></form>}
+      <div className="tableWrap" style={{ marginTop: 18 }}><table className="adminTable"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
       <tbody>{products.map((p) => <tr key={p.slug}><td><strong>{p.name}</strong><br /><span className="muted small">{p.brand} · /product/{p.slug}</span></td><td>{catName(p.category)}</td><td>{gbp(p.price)}</td><td>{p.stock}</td>
         <td><button className="btn btnGhost" style={{ padding: "8px 14px" }} onClick={() => setForm({ ...p, image: (p.images || [])[0] || "" })}>Edit</button>{" "}
         <button className="linkBtn" onClick={() => deleteProduct(p)}>Delete</button></td></tr>)}</tbody></table></div></>)}
@@ -75,7 +75,7 @@ export default function Admin() {
         <p className="muted">{m.email}{m.phone ? " · " + m.phone : ""}</p><p>{m.message}</p></div></div>))}
 
     {tab === "accounts" && (users.length === 0 ? <div className="empty"><p>No registered accounts on this device yet.</p></div> :
-      <table className="adminTable"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr></thead>
-      <tbody>{users.map((u) => <tr key={u.email}><td>{u.name}</td><td>{u.email}</td><td>{u.phone}</td><td>{new Date(u.joined).toLocaleDateString("en-GB")}</td></tr>)}</tbody></table>)}
+      <div className="tableWrap"><table className="adminTable"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr></thead>
+      <tbody>{users.map((u) => <tr key={u.email}><td>{u.name}</td><td>{u.email}</td><td>{u.phone}</td><td>{new Date(u.joined).toLocaleDateString("en-GB")}</td></tr>)}</tbody></table></div>)}
   </div>);
 }

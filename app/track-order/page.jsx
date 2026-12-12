@@ -12,7 +12,7 @@ export default function TrackOrder() {
     <form className="formCard" onSubmit={submit}>
       <div className="field"><label>Order number</label><input value={num} onChange={(e) => setNum(e.target.value)} placeholder="ND-2026-0001" required /></div>
       <div className="field"><label>Phone number</label><input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="07xxx xxxxxx" required /></div>
-      <button className="btn btnWide">Find My Order</button>
+      <button className="btn btnWide">Track</button>
     </form>
     {result === null && <p className="err" style={{ marginTop: 18 }}>No order found with those details on this device. Check the number and phone, or call us on {BUSINESS.phoneDisplay} and we'll look it up.</p>}
     {result && (<div className="successBox" style={{ marginTop: 24 }}>

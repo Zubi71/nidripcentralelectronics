@@ -15,7 +15,7 @@ export default function Contact() {
   return (<div className="wrap page"><p className="crumb"><Link href="/">Home</Link> / Contact</p><h1>Get In Touch</h1>
     <p className="lead">Questions about a product, an order, delivery or warranty? We're here to help — leave a message, call us, or email.</p>
     <div className="checkoutGrid">
-      <div>{done ? (<div className="successBox"><h2 style={{ marginTop: 0 }}>Message sent ✓</h2><p>Thanks {f.first} — we've received your message and will reply as soon as we can during opening hours ({BUSINESS.hours}). For anything urgent, call {BUSINESS.phoneDisplay}.</p><button className="btn btnGhost" onClick={() => { setDone(false); setF({ first: "", last: "", email: "", phone: "", message: "" }); }}>Send another message</button></div>)
+      <div>{done ? (<div className="successBox"><h2 style={{ marginTop: 0 }}>Message sent ✓</h2><p>Thanks {f.first} — we've received your message and will reply as soon as we can during opening hours ({BUSINESS.hours}). For anything urgent, call {BUSINESS.phoneDisplay}.</p><button className="btn btnGhost" onClick={() => { setDone(false); setF({ first: "", last: "", email: "", phone: "", message: "" }); }}>Send Again</button></div>)
         : (<form className="formCard wide" onSubmit={submit}><h2 style={{ marginTop: 0 }}>Leave a Message</h2>
           <div className="twoCol">
             <div className="field"><label>First name *</label><input value={f.first} onChange={set("first")} /></div>
@@ -27,16 +27,16 @@ export default function Contact() {
           </div>
           <div className="field"><label>Message *</label><textarea rows="5" value={f.message} onChange={set("message")} placeholder="How can we help?" /></div>
           {err && <p className="err">{err}</p>}
-          <button className="btn btnWide">Submit</button></form>)}
+          <button className="btn btnWide">Send</button></form>)}
       </div>
       <aside className="summary">
         <h2 style={{ marginTop: 0 }}>Store Details</h2>
         <p><strong>{BUSINESS.fullName}</strong><br />{BUSINESS.address}</p>
-        <p>📞 <a href={BUSINESS.phoneHref} style={{ fontWeight: 800, color: "#15803d" }}>{BUSINESS.phoneDisplay}</a><br />📱 {BUSINESS.mobileDisplay}<br />✉️ <a href={"mailto:" + BUSINESS.email}>{BUSINESS.email}</a></p>
+        <p><strong>Phone:</strong> <a href={BUSINESS.phoneHref} style={{ fontWeight: 800, color: "#15803d" }}>{BUSINESS.phoneDisplay}</a><br /><strong>Mobile:</strong> {BUSINESS.mobileDisplay}<br /><strong>Email:</strong> <a href={"mailto:" + BUSINESS.email}>{BUSINESS.email}</a></p>
         <p>🕘 {BUSINESS.hours}</p>
         <p className="muted small">Company No. {BUSINESS.companyNo}. Collection by appointment — please call before travelling.</p>
-        <a className="btn btnWide" href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("92 Castle Street Belfast BT1 1HE")} target="_blank" rel="noreferrer">Open in Google Maps</a>
-        <Link className="btn btnGhost btnWide" href="/faqs" style={{ marginTop: 10 }}>Read FAQs first</Link>
+        <a className="btn btnWide" href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("92 Castle Street Belfast BT1 1HE")} target="_blank" rel="noreferrer">Directions</a>
+        <Link className="btn btnGhost btnWide" href="/faqs" style={{ marginTop: 10 }}>FAQs</Link>
       </aside>
     </div></div>);
 }
