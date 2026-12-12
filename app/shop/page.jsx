@@ -31,13 +31,6 @@ function ShopInner() {
     <p className="lead">Real stock, real GBP prices. Order online and we'll call to confirm delivery — or call us on 028 9558 3057.</p>
 
     <div className="shopFilters">
-      <div className="filterField filterSearch">
-        <label htmlFor="shop-search">Search</label>
-        <div className="searchPill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input id="shop-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products or brands…" aria-label="Search products" />
-        </div>
-      </div>
       <div className="filterRow">
         <div className="filterField">
           <label htmlFor="shop-cat">Category</label>
@@ -75,7 +68,7 @@ function ShopInner() {
     </div>
 
     <div className="shopCount">
-      <p className="muted">{list.length} product{list.length === 1 ? "" : "s"} found</p>
+      <p className="muted">{list.length} product{list.length === 1 ? "" : "s"} found{q ? <> for “{q}”</> : null}</p>
       {active && <button type="button" className="clearBtn" onClick={clear}>Clear</button>}
     </div>
     {list.length === 0

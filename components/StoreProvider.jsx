@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { BUSINESS, CATEGORIES, gbp, DELIVERY, PRODUCTS, REVIEWS } from "../lib/products";
+import { BUSINESS, CATEGORIES, gbp, DELIVERY, PRODUCTS, REVIEWS, catName } from "../lib/products";
 import { loadCart, saveCart, loadWish, saveWish, getProducts } from "../lib/store";
 const Ctx = createContext(null);
 const I = {
@@ -39,7 +39,7 @@ export default function StoreProvider({ children }) {
   const value = useMemo(() => ({ cart, wish, products, ready, addToCart, setQty, clearCart, toggleWish, subtotal, count, setDrawer, showToast, refreshProducts }), [cart, wish, products, ready, subtotal, count]);
   return (
     <Ctx.Provider value={value}>
-      <Header count={count} wishCount={wish.length} onCart={() => setDrawer(true)} />
+      <Header count={count} wishCount={wish.length} onCart={() => setDrawer(true)} products={products} />
       <main>{children}</main>
       <Footer />
       <BottomNav count={count} wishCount={wish.length} onCart={() => setDrawer(true)} />
@@ -69,20 +69,90 @@ export default function StoreProvider({ children }) {
   );
 }
 
-function Header({ count, wishCount, onCart }) {
+function Highlight({ text, term }) {
+  const i = text.toLowerCase().indexOf(term);
+  if (i < 0 || !term) return text;
+  return <>{text.slice(0, i)}<mark>{text.slice(i, i + term.length)}</mark>{text.slice(i + term.length)}</>;
+}
+
+function Header({ count, wishCount, onCart, products = PRODUCTS }) {
   const router = useRouter(); const path = usePathname(); const [q, setQ] = useState(""); const [menu, setMenu] = useState(false); const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false); const [active, setActive] = useState(-1);
+  const searchRef = useRef(null); const listRef = useRef(null);
   useEffect(() => { const f = () => setScrolled(window.scrollY > 8); f(); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
-  const search = (e) => { e.preventDefault(); router.push("/shop?q=" + encodeURIComponent(q.trim())); setMenu(false); };
+  useEffect(() => {
+    const close = (e) => { if (searchRef.current && !searchRef.current.contains(e.target)) { setOpen(false); setActive(-1); } };
+    document.addEventListener("mousedown", close); document.addEventListener("touchstart", close, { passive: true });
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("touchstart", close); };
+  }, []);
+  useEffect(() => { setOpen(false); setActive(-1); }, [path]);
+  const term = q.trim().toLowerCase();
+  const results = useMemo(() => {
+    if (term.length < 3) return [];
+    const score = (p) => {
+      const name = p.name.toLowerCase(), brand = (p.brand || "").toLowerCase(), cat = catName(p.category).toLowerCase();
+      if (name.startsWith(term)) return 0;
+      if (brand.startsWith(term)) return 1;
+      if (name.includes(term)) return 2;
+      if (brand.includes(term)) return 3;
+      return 4;
+    };
+    return products
+      .filter((p) => p.stock > 0 && (p.name + " " + (p.brand || "") + " " + catName(p.category)).toLowerCase().includes(term))
+      .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name))
+      .slice(0, 6);
+  }, [products, term]);
+  const showDrop = open && term.length >= 3;
+  const goProduct = (p) => { setOpen(false); setActive(-1); setQ(""); setMenu(false); router.push("/product/" + p.slug); };
+  const search = (e) => { e.preventDefault(); setOpen(false); setActive(-1); router.push("/shop?q=" + encodeURIComponent(q.trim())); setMenu(false); };
+  const onKey = (e) => {
+    if (e.key === "Escape") { setOpen(false); setActive(-1); return; }
+    if (!showDrop || results.length === 0) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = e.key === "ArrowDown" ? Math.min(active + 1, results.length - 1) : Math.max(active - 1, 0);
+      setActive(next);
+      requestAnimationFrame(() => { const el = listRef.current && listRef.current.children[next]; if (el) el.scrollIntoView({ block: "nearest" }); });
+    } else if (e.key === "Enter" && active >= 0 && results[active]) {
+      e.preventDefault(); goProduct(results[active]);
+    }
+  };
   const nav = [["Home", "/"], ["Shop", "/shop"], ["Fridges", "/shop?cat=fridges-freezers"], ["Dishwashers", "/shop?cat=dishwashers"], ["Ovens", "/shop?cat=ovens"], ["Small", "/shop?cat=small-appliances"], ["About", "/about"], ["Contact", "/contact"]];
   return (<>
     <div className="ticker">{BUSINESS.ticker}</div>
     <header className={"header" + (scrolled ? " scrolled" : "")}>
       <div className="wrap headerRow">
         <Link href="/" className="logoLink" aria-label="NI Drip Central home"><img src="/logo.png" alt="NI DRIP CENTRAL Electronics & Appliances" className="logo" /></Link>
-        <form className="search" onSubmit={search} role="search">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search fridges, ovens, Beko, Sharp…" aria-label="Search products" />
-          <button type="submit" aria-label="Search">{I.search}<span>Search</span></button>
-        </form>
+        <div className="searchWrap" ref={searchRef}>
+          <form className="search" onSubmit={search} role="search">
+            <input value={q}
+              onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(-1); }}
+              onFocus={() => { if (q.trim().length >= 3) setOpen(true); }}
+              onKeyDown={onKey}
+              placeholder="Search fridges, ovens, Beko, Sharp…" aria-label="Search products"
+              role="combobox" aria-expanded={showDrop} aria-controls="search-suggestions" aria-autocomplete="list"
+              aria-activedescendant={active >= 0 && results[active] ? "search-opt-" + results[active].slug : undefined} />
+            <button type="submit" aria-label="Search">{I.search}<span>Search</span></button>
+          </form>
+          {showDrop && (
+            <div className="searchDrop" id="search-suggestions" role="listbox" aria-label="Product suggestions">
+              {results.length === 0
+                ? <p className="searchNone">No products found</p>
+                : <div className="searchList" ref={listRef}>{results.map((p, i) => (
+                  <Link key={p.slug} id={"search-opt-" + p.slug} href={"/product/" + p.slug} role="option" aria-selected={i === active}
+                    className={"searchItem" + (i === active ? " active" : "")}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={(e) => { e.preventDefault(); goProduct(p); }}>
+                    {(p.images || [])[0] ? <img src={p.images[0]} alt="" /> : <span className="searchThumbPh">NI DRIP</span>}
+                    <span className="searchMeta">
+                      <strong><Highlight text={p.name} term={term} /></strong>
+                      <small>{p.brand} · {catName(p.category)}</small>
+                    </span>
+                    <span className="searchPrice">{gbp(p.price)}</span>
+                  </Link>))}</div>}
+            </div>
+          )}
+        </div>
         <div className="headerActions">
           <a className="headPhone" href={BUSINESS.phoneHref}><span>Call us</span><strong>{BUSINESS.phoneDisplay}</strong></a>
           <Link href="/account" className="headIcon" aria-label="Account">{I.user}<span>Account</span></Link>
